@@ -30,6 +30,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           city: string
           country?: string
@@ -79,6 +80,7 @@ export type Database = {
           updated_at: string
           variant_id: string
         }
+        ComputedFields: never
         Insert: {
           cart_id: string
           created_at?: string
@@ -119,6 +121,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -154,6 +157,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -204,6 +208,7 @@ export type Database = {
           updated_at: string
           used_count: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -243,6 +248,7 @@ export type Database = {
           updated_at: string
           variant_id: string
         }
+        ComputedFields: never
         Insert: {
           quantity_on_hand?: number
           quantity_reserved?: number
@@ -278,6 +284,7 @@ export type Database = {
           variant_id: string | null
           variant_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -329,6 +336,7 @@ export type Database = {
           order_id: string
           to_status: Database["public"]["Enums"]["order_status"]
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           created_at?: string
@@ -368,7 +376,7 @@ export type Database = {
           idempotency_key: string
           order_number: number
           reserved_until: string | null
-          shipping_address: Json
+          shipping_address: NonNullable<Json>
           shipping_total: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -376,6 +384,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           coupon_id?: string | null
           created_at?: string
@@ -386,7 +395,7 @@ export type Database = {
           idempotency_key: string
           order_number?: never
           reserved_until?: string | null
-          shipping_address: Json
+          shipping_address: NonNullable<Json>
           shipping_total?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -404,7 +413,7 @@ export type Database = {
           idempotency_key?: string
           order_number?: never
           reserved_until?: string | null
-          shipping_address?: Json
+          shipping_address?: NonNullable<Json>
           shipping_total?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -443,6 +452,7 @@ export type Database = {
           status: Database["public"]["Enums"]["payment_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -481,7 +491,7 @@ export type Database = {
       }
       product_variants: {
         Row: {
-          attributes: Json
+          attributes: NonNullable<Json>
           compare_at_price: number | null
           created_at: string
           id: string
@@ -492,8 +502,9 @@ export type Database = {
           sku: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          attributes?: Json
+          attributes?: NonNullable<Json>
           compare_at_price?: number | null
           created_at?: string
           id?: string
@@ -505,7 +516,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          attributes?: Json
+          attributes?: NonNullable<Json>
           compare_at_price?: number | null
           created_at?: string
           id?: string
@@ -539,6 +550,7 @@ export type Database = {
           slug: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string
@@ -582,6 +594,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -607,6 +620,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -627,7 +641,7 @@ export type Database = {
     }
     Functions: {
       admin_customers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
