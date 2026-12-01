@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+Keep order creation in the user's external Supabase Edge Function; database coupon helpers only validate and account for coupon usage, because all checkout totals must be calculated from current server prices.

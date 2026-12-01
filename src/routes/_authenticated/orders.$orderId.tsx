@@ -27,7 +27,7 @@ function OrderPage() {
     queryKey: ["order", orderId],
     queryFn: async () => {
       const [{ data: order }, { data: items }] = await Promise.all([
-        supabase.from("orders").select("*").eq("id", orderId).maybeSingle(),
+        supabase.from("orders").select("*, coupons(code)").eq("id", orderId).maybeSingle(),
         supabase.from("order_items").select("*").eq("order_id", orderId),
       ]);
       return { order, items: items ?? [] };
@@ -46,6 +46,7 @@ function OrderPage() {
   }
   const addr = order.shipping_address as unknown as Addr;
   const cur = order.currency;
+  const coupon = Array.isArray(order.coupons) ? order.coupons[0] : order.coupons;
 
   return (
     <main className="mx-auto max-w-2xl space-y-8 px-6 py-12">
@@ -65,6 +66,7 @@ function OrderPage() {
         </ul>
         <div className="mt-4 space-y-1 border-t pt-4 text-sm">
           <div className="flex justify-between"><span>Subtotal</span><span>{formatPrice(Number(order.subtotal), cur)}</span></div>
+          {Number(order.discount_total) > 0 && <div className="flex justify-between text-primary"><span>Coupon{coupon?.code ? ` (${coupon.code})` : " discount"}</span><span>− {formatPrice(Number(order.discount_total), cur)}</span></div>}
           <div className="flex justify-between"><span>Delivery</span><span>{Number(order.shipping_total) === 0 ? "Free" : formatPrice(Number(order.shipping_total), cur)}</span></div>
           <div className="flex justify-between pt-2 text-lg font-semibold"><span>Total</span><span>{formatPrice(Number(order.grand_total), cur)}</span></div>
         </div>
