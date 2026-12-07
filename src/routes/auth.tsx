@@ -15,6 +15,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:description", content: "Sign in or create your Hearth & Clay account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: AuthPage,

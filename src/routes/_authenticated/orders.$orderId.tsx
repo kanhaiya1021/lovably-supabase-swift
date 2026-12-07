@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/orders/$orderId")({
       { property: "og:description", content: "Your order details and delivery address." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: OrderPage,
@@ -76,7 +77,7 @@ function OrderPage() {
         <p>{addr.full_name} · {addr.phone}</p>
         <p className="text-muted-foreground">{addr.line1}{addr.line2 ? `, ${addr.line2}` : ""}, {addr.city}, {addr.state} {addr.postal_code}</p>
       </section>
-      <p className="text-center text-sm text-muted-foreground">Online payment is coming soon — we'll contact you to confirm.</p>
+      <p className="text-center text-sm text-muted-foreground">Payment and shipping are handled manually for now. Our team will contact you to confirm the next steps.</p>
       <div className="text-center"><Button asChild variant="outline"><Link to="/">Continue shopping</Link></Button></div>
     </main>
   );

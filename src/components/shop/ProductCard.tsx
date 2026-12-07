@@ -1,5 +1,4 @@
 import { toast } from "sonner";
-import { Star } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart";
 import { formatPrice, type CatalogProduct } from "@/lib/catalog";
@@ -37,12 +36,6 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
           {product.name}
         </Link>
       </h3>
-      <div className="mt-1.5 flex items-center gap-2 text-xs">
-        <span className="inline-flex items-center gap-0.5 rounded-sm bg-success px-1.5 py-0.5 font-semibold text-success-foreground">
-          4.4 <Star className="h-3 w-3 fill-current" />
-        </span>
-        <span className="font-medium text-muted-foreground">(24)</span>
-      </div>
       <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
         <span className="text-base font-semibold">{formatPrice(first.price, product.currency)}</span>
         {off && (

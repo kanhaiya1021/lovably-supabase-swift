@@ -1,9 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import mug from "@/assets/p-mug.jpg";
-import throwImg from "@/assets/p-throw.jpg";
-import candle from "@/assets/p-candle.jpg";
-import basket from "@/assets/p-basket.jpg";
 
 export type CatalogVariant = {
   id: string;
@@ -27,38 +23,10 @@ export type CatalogProduct = {
 
 export type CatalogCategory = { id: string; name: string };
 
-export type Catalog = { products: CatalogProduct[]; categories: CatalogCategory[]; isDemo: boolean };
-
-const demoCategories: CatalogCategory[] = [
-  { id: "demo-kitchen", name: "Kitchen" },
-  { id: "demo-living", name: "Living" },
-];
-
-const demoProducts: CatalogProduct[] = [
-  {
-    id: "demo-mug", name: "Terracotta Mug", description: "Hand-thrown stoneware, unglazed outside, smooth inside.",
-    image: mug, categoryId: "demo-kitchen", currency: "INR", demo: true,
-    variants: [{ id: "demo-mug-v", name: "350 ml", price: 899, compareAtPrice: null, available: 24 }],
-  },
-  {
-    id: "demo-throw", name: "Oatmeal Wool Throw", description: "Soft brushed wool with hand-knotted fringe.",
-    image: throwImg, categoryId: "demo-living", currency: "INR", demo: true,
-    variants: [{ id: "demo-throw-v", name: "130 × 170 cm", price: 4499, compareAtPrice: 5299, available: 4 }],
-  },
-  {
-    id: "demo-candle", name: "Amber Glass Candle", description: "Sandalwood & amber, about 50 hours of burn time.",
-    image: candle, categoryId: "demo-living", currency: "INR", demo: true,
-    variants: [{ id: "demo-candle-v", name: "255 g", price: 1299, compareAtPrice: null, available: 18 }],
-  },
-  {
-    id: "demo-basket", name: "Woven Rattan Basket", description: "Natural rattan with sturdy loop handles.",
-    image: basket, categoryId: "demo-living", currency: "INR", demo: true,
-    variants: [{ id: "demo-basket-v", name: "Medium", price: 2199, compareAtPrice: null, available: 0 }],
-  },
-];
+export type Catalog = { products: CatalogProduct[]; categories: CatalogCategory[] };
 
 async function fetchCatalog(): Promise<Catalog> {
-  const [{ data: cats }, { data: prods, error }] = await Promise.all([
+  const [{ data: cats, error: categoriesError }, { data: prods, error: productsError }] = await Promise.all([
     supabase.from("categories").select("id,name").eq("is_active", true).order("sort_order"),
     supabase
       .from("products")
@@ -66,8 +34,10 @@ async function fetchCatalog(): Promise<Catalog> {
       .eq("is_published", true)
       .order("created_at", { ascending: false }),
   ]);
+  if (categoriesError) throw categoriesError;
+  if (productsError) throw productsError;
 
-  const products: CatalogProduct[] = (error ? [] : prods ?? [])
+  const products: CatalogProduct[] = (prods ?? [])
     .map((p) => ({
       id: p.id,
       name: p.name,
@@ -89,8 +59,7 @@ async function fetchCatalog(): Promise<Catalog> {
     }))
     .filter((p) => p.variants.length > 0);
 
-  if (products.length === 0) return { products: demoProducts, categories: demoCategories, isDemo: true };
-  return { products, categories: cats ?? [], isDemo: false };
+  return { products, categories: cats ?? [] };
 }
 
 export const catalogQuery = queryOptions({ queryKey: ["catalog"], queryFn: fetchCatalog, staleTime: 60_000 });

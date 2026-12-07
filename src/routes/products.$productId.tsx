@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChevronRight, Minus, Plus, ShoppingCart, Truck, ShieldCheck, RotateCcw, Star, Tag, Zap } from "lucide-react";
+import { ChevronRight, Minus, Plus, ShoppingCart, Truck, ShieldCheck, RotateCcw, Tag, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/shop/SiteHeader";
 import { SiteFooter } from "@/components/shop/SiteFooter";
@@ -43,12 +43,18 @@ export const Route = createFileRoute("/products/$productId")({
 function ProductPage() {
   const { productId } = Route.useParams();
   const { data } = useSuspenseQuery(catalogQuery);
-  const product = data.products.find((p) => p.id === productId)!;
+  const product = data.products.find((p) => p.id === productId);
   const { add, setOpen } = useCart();
   const navigate = useNavigate();
-  const [variantId, setVariantId] = useState(product.variants[0]!.id);
+  const [variantId, setVariantId] = useState(product?.variants[0]?.id ?? "");
   const [qty, setQty] = useState(1);
-  const variant = (product.variants.find((v) => v.id === variantId) ?? product.variants[0])!;
+  if (!product) {
+    return <main className="mx-auto max-w-xl px-6 py-24 text-center"><h1 className="font-display text-3xl">Product unavailable</h1><Button asChild className="mt-6"><Link to="/">Back to shop</Link></Button></main>;
+  }
+  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
+  if (!variant) {
+    return <main className="mx-auto max-w-xl px-6 py-24 text-center"><h1 className="font-display text-3xl">No options available</h1><Button asChild className="mt-6"><Link to="/">Back to shop</Link></Button></main>;
+  }
   const max = Math.min(MAX_QTY, variant.available);
 
   const addToCart = () => {
@@ -60,8 +66,9 @@ function ProductPage() {
     toast.success(`${product.name} added to basket`, { action: { label: "View basket", onClick: () => setOpen(true) } });
   };
 
-  const off = variant.compareAtPrice && variant.compareAtPrice > variant.price
-    ? Math.round(((variant.compareAtPrice - variant.price) / variant.compareAtPrice) * 100) : null;
+  const compareAtPrice = variant.compareAtPrice;
+  const off = compareAtPrice != null && compareAtPrice > variant.price
+    ? Math.round(((compareAtPrice - variant.price) / compareAtPrice) * 100) : null;
   const buyNow = () => { addToCart(); navigate({ to: "/checkout" }); };
 
   return (
@@ -89,15 +96,11 @@ function ProductPage() {
             </nav>
             <div>
               <h1 className="text-xl font-medium md:text-2xl">{product.name}</h1>
-              <div className="mt-2 flex items-center gap-2 text-sm">
-                <span className="inline-flex items-center gap-0.5 rounded-sm bg-success px-1.5 py-0.5 text-xs font-semibold text-success-foreground">4.4 <Star className="h-3 w-3 fill-current" /></span>
-                <span className="text-muted-foreground">24 ratings</span>
-              </div>
               {off && <p className="mt-3 text-sm font-semibold text-success">Special price</p>}
               <div className="mt-1 flex items-baseline gap-3">
                 <span className="text-3xl font-semibold">{formatPrice(variant.price, product.currency)}</span>
-                {off && <>
-                  <span className="text-muted-foreground line-through">{formatPrice(variant.compareAtPrice!, product.currency)}</span>
+                {off && compareAtPrice != null && <>
+                  <span className="text-muted-foreground line-through">{formatPrice(compareAtPrice, product.currency)}</span>
                   <span className="font-semibold text-success">{off}% off</span>
                 </>}
               </div>

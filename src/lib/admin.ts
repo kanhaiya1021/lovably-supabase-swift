@@ -10,7 +10,18 @@ export const ORDER_STATUSES: OrderStatus[] = [
 export const REVENUE_STATUSES: OrderStatus[] = ["paid", "processing", "shipped", "delivered"];
 export const LOW_STOCK = 5;
 
-export const statusLabel = (s: string) => s.replace(/_/g, " ");
+export const statusLabel = (s: string) => {
+  if (s === "pending") return "New order";
+  if (s === "awaiting_payment") return "Awaiting payment";
+  return s.replace(/_/g, " ");
+};
+
+export function orderQueueCounts(orders: readonly { status: string }[]) {
+  return {
+    awaitingPayment: orders.filter((order) => order.status === "pending" || order.status === "awaiting_payment").length,
+    toFulfill: orders.filter((order) => order.status === "paid" || order.status === "processing").length,
+  };
+}
 
 export function adminHead(title: string) {
   const t = `${title} — Hearth & Clay Admin`;

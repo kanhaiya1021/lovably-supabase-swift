@@ -19,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/checkout")({
       { property: "og:description", content: "Enter your delivery address and place your order." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: Checkout,
@@ -33,6 +34,9 @@ const FIELDS: { key: keyof ShippingAddress; label: string; full?: boolean; optio
   { key: "city", label: "City" },
   { key: "state", label: "State" },
 ];
+
+// Coupon discounts stay off until the external order function validates them in the final order.
+const COUPON_ORDERING_ENABLED = false;
 
 function Checkout() {
   const navigate = useNavigate();
@@ -63,6 +67,11 @@ function Checkout() {
   async function applyCoupon(e: React.FormEvent) {
     e.preventDefault();
     setCouponFeedback(null);
+    if (!COUPON_ORDERING_ENABLED) {
+      setAppliedCoupon(null);
+      setCouponFeedback({ kind: "error", message: "Coupon discounts are temporarily unavailable." });
+      return;
+    }
     const code = couponCode.trim().toUpperCase();
     if (!code) {
       setCouponFeedback({ kind: "error", message: "Enter a coupon code." });
@@ -178,7 +187,7 @@ function Checkout() {
         <Button type="submit" size="lg" className="w-full" disabled={!canSubmit}>
           {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Placing order…</> : "Place order"}
         </Button>
-        <p className="text-xs text-muted-foreground">Payment is not taken yet. Your items are held for 15 minutes after you place the order.</p>
+        <p className="text-xs text-muted-foreground">Online payment is not available. Your order stays unpaid until our team confirms payment and shipping manually.</p>
       </form>
 
       <aside className="h-fit space-y-4 rounded-lg border bg-secondary/50 p-6">
@@ -207,13 +216,14 @@ function Checkout() {
               }}
               placeholder="Enter code"
               autoComplete="off"
-              disabled={couponBusy || submitting}
+              disabled={!COUPON_ORDERING_ENABLED || couponBusy || submitting}
               aria-describedby={couponFeedback ? "coupon-feedback" : undefined}
             />
-            <Button type="submit" variant="outline" disabled={couponBusy || submitting || verification.status !== "verified"}>
+            <Button type="submit" variant="outline" disabled={!COUPON_ORDERING_ENABLED || couponBusy || submitting || verification.status !== "verified"}>
               {couponBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
             </Button>
           </div>
+          {!COUPON_ORDERING_ENABLED && <p className="text-xs text-muted-foreground">Coupon discounts are temporarily unavailable.</p>}
           {couponFeedback && (
             <p id="coupon-feedback" role="status" className={`text-xs ${couponFeedback.kind === "error" ? "text-destructive" : "text-primary"}`}>
               {couponFeedback.message}

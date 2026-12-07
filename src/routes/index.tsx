@@ -55,16 +55,20 @@ function Index() {
   }, []);
 
   const term = (q ?? "").toLowerCase();
-  const price = (p: CatalogProduct) => p.variants[0]!.price;
-  const disc = (p: CatalogProduct) => discountOf(p.variants[0]!.price, p.variants[0]!.compareAtPrice) ?? 0;
+  const price = (p: CatalogProduct) => p.variants[0]?.price ?? Number.POSITIVE_INFINITY;
+  const disc = (p: CatalogProduct) => {
+    const first = p.variants[0];
+    return first ? discountOf(first.price, first.compareAtPrice) ?? 0 : 0;
+  };
   const shown = data.products
     .filter((p) => (!cat || p.categoryId === cat)
-      && (!inStock || p.variants[0]!.available > 0)
+      && (!inStock || p.variants.some((variant) => variant.available > 0))
       && (!term || p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term)))
     .sort((a, b) => sort === "low" ? price(a) - price(b) : sort === "high" ? price(b) - price(a) : sort === "discount" ? disc(b) - disc(a) : 0);
 
   const deals = [...data.products].sort((a, b) => disc(b) - disc(a)).slice(0, 6);
-  const s = slides[slide]!;
+  const s = slides[slide] ?? slides[0];
+  if (!s) return null;
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
@@ -132,13 +136,15 @@ function Index() {
           </div>
           <div className="flex gap-4 overflow-x-auto p-4">
             {deals.map((p) => {
+              const first = p.variants[0];
+              if (!first) return null;
               const d = disc(p);
               return (
                 <Link key={p.id} to="/products/$productId" params={{ productId: p.id }}
                   className="flex w-40 shrink-0 flex-col items-center rounded-md border p-3 text-center hover:shadow-md">
                   <img src={p.image} alt={p.name} className="h-32 w-32 object-cover" loading="lazy" />
                   <p className="mt-2 line-clamp-1 text-sm font-medium">{p.name}</p>
-                  <p className="text-sm font-semibold text-success">{d ? `Min. ${d}% off` : `From ${formatPrice(price(p), p.currency)}`}</p>
+                  <p className="text-sm font-semibold text-success">{d ? `Min. ${d}% off` : `From ${formatPrice(first.price, p.currency)}`}</p>
                 </Link>
               );
             })}
@@ -181,8 +187,9 @@ function Index() {
                 ))}
               </div>
             </div>
-            {data.isDemo && <p className="bg-highlight/20 px-4 py-2 text-xs">Sample items shown — not for sale.</p>}
-            {shown.length === 0 ? (
+            {data.products.length === 0 ? (
+              <div role="status" className="p-16 text-center text-sm text-muted-foreground">No products are available right now.</div>
+            ) : shown.length === 0 ? (
               <div className="p-16 text-center text-sm text-muted-foreground">
                 No products match.{" "}
                 <button className="text-primary underline" onClick={() => { setCat(null); setInStock(false); navigate({ to: "/", search: {} }); }}>Clear filters</button>

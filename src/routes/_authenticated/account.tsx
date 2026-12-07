@@ -34,6 +34,11 @@ export const Route = createFileRoute("/_authenticated/account")({
     meta: [
       { title: "My Account — Hearth & Clay" },
       { name: "description", content: "Manage your orders, profile, and shipping addresses." },
+      { property: "og:title", content: "My Account — Hearth & Clay" },
+      { property: "og:description", content: "Manage your orders, profile, and shipping addresses." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: Account,

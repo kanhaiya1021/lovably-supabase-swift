@@ -75,7 +75,7 @@ function CouponsPage() {
         <div><Label>Expires on</Label><Input type="date" value={f.expires_at} onChange={(e) => setF({ ...f, expires_at: e.target.value })} /></div>
         <div className="flex items-end"><Button type="submit" className="w-full" disabled={add.isPending}><Plus className="mr-1 h-4 w-4" />Create</Button></div>
       </form>
-      <p className="text-xs text-muted-foreground">Note: customers can't apply coupons at checkout yet — that step must be added to the secure order function.</p>
+      <p className="text-xs text-muted-foreground">Coupon discounts are temporarily unavailable until final order validation is enabled.</p>
       {isLoading ? <Loader2 className="mx-auto h-6 w-6 animate-spin" /> : (
         <div className="overflow-x-auto rounded-lg bg-card shadow-sm">
           <table className="w-full text-sm">

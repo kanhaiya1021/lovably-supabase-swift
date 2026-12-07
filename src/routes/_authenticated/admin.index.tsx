@@ -4,7 +4,7 @@ import { Loader2, IndianRupee, Package, Clock, AlertTriangle } from "lucide-reac
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/catalog";
-import { adminHead, LOW_STOCK, one, REVENUE_STATUSES, statusLabel } from "@/lib/admin";
+import { adminHead, LOW_STOCK, one, orderQueueCounts, REVENUE_STATUSES, statusLabel } from "@/lib/admin";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => adminHead("Dashboard"),
@@ -41,7 +41,7 @@ function Dashboard() {
   const today = new Date().toDateString();
   const revenue = (rows: typeof list) => rows.filter((o) => REVENUE_STATUSES.includes(o.status)).reduce((s, o) => s + Number(o.grand_total), 0);
   const todays = list.filter((o) => new Date(o.created_at).toDateString() === today);
-  const pending = list.filter((o) => ["pending", "awaiting_payment", "paid", "processing"].includes(o.status));
+  const queue = orderQueueCounts(list);
 
   // last 14 days revenue bars
   const days = Array.from({ length: 14 }, (_, i) => {
@@ -55,13 +55,14 @@ function Dashboard() {
     { label: "Today's sales", value: formatPrice(revenue(todays), "INR"), icon: IndianRupee },
     { label: "Sales (30 days)", value: formatPrice(revenue(list), "INR"), icon: IndianRupee },
     { label: "Orders (30 days)", value: String(list.length), icon: Package },
-    { label: "To fulfil", value: String(pending.length), icon: Clock },
+    { label: "Awaiting payment", value: String(queue.awaitingPayment), icon: Clock },
+    { label: "To fulfil", value: String(queue.toFulfill), icon: Package },
   ];
 
   return (
     <div className="space-y-4">
       <h1 className="font-display text-2xl font-semibold">Dashboard</h1>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {cards.map((c) => (
           <div key={c.label} className="rounded-lg bg-card p-4 shadow-sm">
             <c.icon className="h-4 w-4 text-primary" />
