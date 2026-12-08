@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import mug from "@/assets/p-mug.jpg";
 
 export type CatalogVariant = {
   id: string;
@@ -17,7 +18,6 @@ export type CatalogProduct = {
   categoryId: string | null;
   currency: string;
   variants: CatalogVariant[];
-  /** Sample item shown while the real catalog is empty. Never synced or sold. */
   demo: boolean;
 };
 
