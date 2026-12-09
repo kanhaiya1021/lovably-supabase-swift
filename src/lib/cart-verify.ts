@@ -14,9 +14,14 @@ type VerifyResponse = {
   message?: string;
   subtotal?: number;
   deliveryFee?: number;
+  shipping?: number;
   total?: number;
   currency?: string;
 };
+
+export function serverDeliveryFee(data: Pick<VerifyResponse, "deliveryFee" | "shipping">): number {
+  return data.deliveryFee ?? data.shipping ?? 0;
+}
 
 /**
  * Verifies non-demo cart lines against the `calculate-cart` Edge Function
@@ -46,7 +51,7 @@ export function useCartVerification(lines: CartLine[], active: boolean): CartVer
         setState({
           status: "verified",
           subtotal: data.subtotal ?? 0,
-          deliveryFee: data.deliveryFee ?? 0,
+          deliveryFee: serverDeliveryFee(data),
           total: data.total ?? 0,
           currency: data.currency ?? "INR",
         });
